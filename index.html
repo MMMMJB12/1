@@ -1,78 +1,640 @@
-<!doctype html>
-<html manifest="/offline.appcache" lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090909">
-  <meta name="description" content="مركز النجوم  للإصدارات المدرجة من 9.00 إلى 14.00، وملفات GoldHEN المحلية حسب الإصدار.">
-  <title>مركز النجوم4</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090909'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f4c542' stroke-width='4'/%3E%3Cpath d='M16 9v7l5 3' fill='none' stroke='%23fff0bd' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مركز النجوم | PS4 Exploit Host</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-fallback: #060d1b;
+      --card-bg: rgba(9, 18, 36, 0.78);
+      --card-hover: rgba(15, 31, 61, 0.92);
+      --border: rgba(77, 166, 255, 0.28);
+      --border-glow: rgba(0, 217, 255, 0.75);
+      --accent: #00b8ff;
+      --accent-2: #2563eb;
+      --gold: #ffd43b;
+      --text: #f3f8ff;
+      --muted: #b7cae4;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-fallback) !important;
+      color: var(--text) !important;
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* طبقة الخلفية المصورة */
+    .bg-media {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: -3;
+      pointer-events: none;
+      filter: contrast(1.06) saturate(1.18);
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(0, 184, 255, 0.14), transparent 52%),
+        linear-gradient(180deg, rgba(4, 9, 20, 0.42) 0%, rgba(4, 9, 20, 0.82) 60%, rgba(3, 7, 15, 0.96) 100%);
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    /* الهيدر */
+    .hero {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      margin-bottom: 24px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(0, 184, 255, 0.12);
+      border: 1px solid rgba(0, 184, 255, 0.35);
+      margin-bottom: 12px;
+    }
+
+    #msgs {
+      font-size: clamp(1.45rem, 3.2vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.3;
+      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* العناوين */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 26px 0 14px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* مربعات الهوست */
+    .host-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .host-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      text-align: right;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      color: var(--text);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .host-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glow);
+      background: var(--card-hover);
+      box-shadow: 0 16px 34px rgba(0, 184, 255, 0.2);
+    }
+
+    .host-card.featured {
+      grid-column: 1 / -1;
+      background: linear-gradient(125deg, rgba(29, 118, 255, 0.34), rgba(0, 198, 255, 0.16));
+      border-color: rgba(0, 217, 255, 0.65);
+    }
+
+    .host-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .host-name {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 217, 255, 0.18);
+      color: #7ee8ff;
+      border: 1px solid rgba(0, 217, 255, 0.35);
+      white-space: nowrap;
+    }
+
+    .tag.gold {
+      background: rgba(255, 212, 59, 0.18);
+      color: var(--gold);
+      border-color: rgba(255, 212, 59, 0.45);
+    }
+
+    .host-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* مربعات التواصل */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .social-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .social-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-glow);
+    }
+
+    .social-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      background: rgba(0, 184, 255, 0.15);
+      border: 1px solid rgba(0, 184, 255, 0.35);
+    }
+
+    .social-title {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .social-handle {
+      font-size: 0.86rem;
+      color: var(--muted);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .mini-btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .mini-btn:hover {
+      background: rgba(0, 184, 255, 0.26);
+      border-color: var(--accent);
+    }
+
+    .mini-btn.primary {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #031022;
+      border: none;
+    }
+
+    /* التبرعات والفوتر */
+    .footer-bar {
+      margin-top: 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .donate-btn {
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 212, 59, 0.45);
+      background: rgba(255, 212, 59, 0.14);
+      color: var(--gold);
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .donate-btn:hover {
+      background: rgba(255, 212, 59, 0.26);
+    }
+
+    .credits {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .credits a {
+      color: #ff6b6b;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    /* قسم الكريبتو */
+    #crypto {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 20px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+    }
+
+    .crypto-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 18px 0 22px;
+    }
+
+    .crypto-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .crypto-card img {
+      border-radius: 12px;
+      margin: 10px auto;
+      display: block;
+    }
+
+    .addr {
+      font-size: 0.82rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 10px;
+      direction: ltr;
+    }
+
+    /* إشعار النسخ */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0b1b33;
+      color: #fff;
+      border: 1px solid var(--success);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
 <body>
-  <div class="shell">
-    <main>
-      <h1 class="sr-only" id="page-title"> — بوابة تشغيل PS4</h1>
-      <div class="brand-artwork">
-        <img src="assets/omar-interface.png" width="1672" height="941" alt="، OMAR CENTER. GoldHEN وPS4. الهاتف 07801492079 وتليغرام hfw5z. كركوك، شارع الجمهورية، مجمع فريا الالكترونيات، مقابل سمرقند، الطابق الثاني.">
+  <!-- الخلفية: جرّب bg.jpg أولاً، وإذا غير موجود يبدّل تلقائياً إلى النجوم_2.jpg -->
+  <img
+    id="bgImg"
+    class="bg-media"
+    src="bg.jpg"
+    alt=""
+    aria-hidden="true"
+    onerror="if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = encodeURI('النجوم_2.jpg'); } else { this.style.display = 'none'; }"
+  />
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <div class="container">
+    <header class="hero">
+      <div class="brand-pill">STARS CENTER • PLAYSTATION HOST</div>
+      <h1 id="msgs">مركز النجوم — PS4 Exploit Host</h1>
+      <p class="hero-sub">إدارة محمود العبودي • النجف الأشرف، حي السلام، أربع شوارع، مقابل مسبح أمواج</p>
+    </header>
+
+    <main id="menu">
+      <div class="section-head">
+        <h2 class="section-title">⚡ اختيار إصدار النظام (Firmware)</h2>
+        <span class="section-note">مرّر الماوس فوق أي بطاقة لمعرفة التفاصيل</span>
       </div>
-      <div class="offline-info" role="status" aria-live="polite"><span id="offline-status">جارٍ فحص الحفظ دون إنترنت…</span><button id="offline-reload" type="button" hidden>تحميل النسخة المحفوظة الجديدة</button></div>
-      <section class="workspace" aria-labelledby="page-title">
-        <div class="route-column">
-          <div id="desktop-preview" class="preview-selector" hidden>
-            <label for="preview-firmware">معاينة طريقة التشغيل لإصدار:</label>
-            <select id="preview-firmware" dir="ltr">
-              <option value="14.00">14.00</option>
-              <option value="13.52">13.52</option>
-              <option value="13.50">13.50</option>
-              <option value="13.04">13.04</option>
-              <option value="13.02">13.02</option>
-              <option value="13.00">13.00</option>
-              <option value="12.52">12.52</option>
-              <option value="12.50">12.50</option>
-              <option value="12.02">12.02</option>
-              <option value="12.00">12.00</option>
-              <option value="11.52">11.52</option>
-              <option value="11.50">11.50</option>
-              <option value="11.02">11.02</option>
-              <option value="11.00">11.00</option>
-              <option value="10.71">10.71</option>
-              <option value="10.70">10.70</option>
-              <option value="10.50">10.50</option>
-              <option value="10.01">10.01</option>
-              <option value="10.00">10.00</option>
-              <option value="9.60">9.60</option>
-              <option value="9.51">9.51</option>
-              <option value="9.50">9.50</option>
-              <option value="9.04">9.04</option>
-              <option value="9.03">9.03</option>
-              <option value="9.00">9.00</option>
-            </select>
-          </div>
 
-          <div class="launch-info" aria-live="polite">
-            <div class="launch-heading"><strong id="route-title">طريقة التشغيل</strong><span id="route-status" class="route-status"></span></div>
-            <p id="route-detail">تُحدَّد حسب إصدار جهازك.</p>
+      <section class="host-grid">
+        <button
+          class="host-card featured"
+          onmouseover="setMsg('GoldHEN Multi FW — دعم تلقائي لإصدارات 5.05 ومن 7.00 إلى 14.02')"
+          onmouseout="resetMsg()"
+          onclick="location.replace('g2all/index.html')"
+        >
+          <div class="host-top">
+            <span class="host-name">GoldHEN Multi FW</span>
+            <span class="tag gold">الأكثر استخداماً • Auto</span>
           </div>
-        </div>
-        <div class="action-column">
-          <button id="launch" class="primary-action" type="button" disabled><span class="play-icon" aria-hidden="true">▶</span><span id="launch-label">انتظر قراءة الإصدار</span></button>
-          <p class="launch-caption" id="launch-caption">يبدأ التشغيل داخل هذه الواجهة.</p>
-          <p id="action-message" class="action-message" role="status"></p>
-          <noscript><p class="notice">فعّل JavaScript في المتصفح حتى يتم التعرّف على الإصدار وإظهار زر التشغيل.</p></noscript>
-        </div>
+          <p class="host-desc">مضيف GoldHEN متعدد الإصدارات لـ 5.05 ومن 7.00 إلى 14.02 مع اختيار تلقائي للاستغلال.</p>
+        </button>
 
+        <button
+          class="host-card"
+          onmouseover="setMsg('PS4 5.05 FW Host v2.5')"
+          onmouseout="resetMsg()"
+          onclick="location.replace('505/index.html')"
+        >
+          <div class="host-top">
+            <span class="host-name">5.05 FW v2.5</span>
+            <span class="tag">PS4</span>
+          </div>
+          <p class="host-desc">مضيف سريع ومستقر لإصدار النظام 5.05.</p>
+        </button>
+
+        <a
+          class="host-card"
+          href="672goldhen/index.html"
+          onmouseover="setMsg('PS4 6.72 FW GoldHEN Host')"
+          onmouseout="resetMsg()"
+        >
+          <div class="host-top">
+            <span class="host-name">6.72 FW GoldHEN</span>
+            <span class="tag">GoldHEN</span>
+          </div>
+          <p class="host-desc">تشغيل GoldHEN مباشرة على إصدار 6.72.</p>
+        </a>
+
+        <a
+          class="host-card"
+          href="672/index.html"
+          onmouseover="setMsg('PS4 6.72 FW Host v3.0')"
+          onmouseout="resetMsg()"
+        >
+          <div class="host-top">
+            <span class="host-name">6.72 FW v3.0</span>
+            <span class="tag">v3.0</span>
+          </div>
+          <p class="host-desc">واجهة مضيف الإصدار 6.72 النسخة الثالثة.</p>
+        </a>
+
+        <a
+          class="host-card"
+          href="900goldhen/index.html"
+          onmouseover="setMsg('PS4 9.00 FW GoldHEN Host - FontFaceSet Webkit')"
+          onmouseout="resetMsg()"
+        >
+          <div class="host-top">
+            <span class="host-name">9.00 FW GoldHEN</span>
+            <span class="tag">Webkit</span>
+          </div>
+          <p class="host-desc">مضيف GoldHEN لإصدار 9.00 عبر FontFaceSet Webkit.</p>
+        </a>
+
+        <a
+          class="host-card"
+          href="900v3/index.html"
+          onmouseover="setMsg('PS4 9.00 FW Host v3.0 - FontFaceSet Webkit')"
+          onmouseout="resetMsg()"
+        >
+          <div class="host-top">
+            <span class="host-name">9.00 FW v3.0</span>
+            <span class="tag">v3.0</span>
+          </div>
+          <p class="host-desc">مضيف الإصدار 9.00 النسخة الثالثة.</p>
+        </a>
+
+        <button
+          class="host-card"
+          onmouseover="setMsg('استعادة دليل المستخدم بدون الحاجة إلى DNS')"
+          onmouseout="resetMsg()"
+          onclick="location.replace('restore/index.html')"
+        >
+          <div class="host-top">
+            <span class="host-name">Restore Host</span>
+            <span class="tag">Utility</span>
+          </div>
+          <p class="host-desc">استعادة Host إلى User’s Guide بدون استخدام DNS.</p>
+        </button>
       </section>
 
-      <section id="run-panel" class="run-panel" hidden aria-label="حالة تشغيل GoldHEN">
-        <p class="run-heading"> — متابعة التشغيل</p>
-        <iframe id="run-frame" title="خطوات تشغيل GoldHEN ونتيجتها" referrerpolicy="same-origin"></iframe>
+      <div class="section-head">
+        <h2 class="section-title">📱 التواصل وحسابات مركز النجوم</h2>
+        <span class="section-note">فتح مباشر أو نسخ سريع</span>
+      </div>
+
+      <section class="social-grid">
+        <div class="social-card">
+          <div class="social-head">
+            <div class="icon-box">📞</div>
+            <div>
+              <div class="social-title">الهاتف وواتساب</div>
+              <div class="social-handle">07840022295</div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="mini-btn primary" href="tel:+9647840022295">اتصال</a>
+            <a class="mini-btn" href="https://wa.me/9647840022295" target="_blank" rel="noopener">واتساب</a>
+            <button class="mini-btn" onclick="copyText('07840022295')">نسخ</button>
+          </div>
+        </div>
+
+        <div class="social-card">
+          <div class="social-head">
+            <div class="icon-box">✈️</div>
+            <div>
+              <div class="social-title">قناة تيليغرام</div>
+              <div class="social-handle">@staregame1</div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="mini-btn primary" href="https://t.me/staregame1" target="_blank" rel="noopener">فتح القناة</a>
+            <button class="mini-btn" onclick="copyText('@staregame1')">نسخ</button>
+          </div>
+        </div>
+
+        <div class="social-card">
+          <div class="social-head">
+            <div class="icon-box">📷</div>
+            <div>
+              <div class="social-title">إنستغرام</div>
+              <div class="social-handle">@stare_game.1</div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="mini-btn primary" href="https://instagram.com/stare_game.1" target="_blank" rel="noopener">فتح الحساب</a>
+            <button class="mini-btn" onclick="copyText('@stare_game.1')">نسخ</button>
+          </div>
+        </div>
+
+        <div class="social-card">
+          <div class="social-head">
+            <div class="icon-box">🎵</div>
+            <div>
+              <div class="social-title">تيك توك</div>
+              <div class="social-handle">@stare.game</div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="mini-btn primary" href="https://www.tiktok.com/@stare.game" target="_blank" rel="noopener">فتح الحساب</a>
+            <button class="mini-btn" onclick="copyText('@stare.game')">نسخ</button>
+          </div>
+        </div>
       </section>
+
+      <footer class="footer-bar">
+        <div class="credits">
+          مركز النجوم © <span id="yr"></span> —
+          Base by <a href="https://twitter.com/GamerHack93" target="_blank" rel="noopener">@GamerHack93</a>
+          • شكر خاص لجميع مطوري المشهد.
+        </div>
+        <button class="donate-btn" onclick="donations()">💛 دعم وتبرعات (Crypto)</button>
+      </footer>
     </main>
 
-    <footer><span> <span class="footer-divider">/</span> بوابة PS4</span><div class="contact-links"><a href="tel:+9647801492079" dir="ltr">07801492079</a><a href="https://t.me/hfw5z" dir="ltr" rel="noopener noreferrer">@hfw5z</a></div></footer>
+    <section id="crypto">
+      <h2 class="section-title" style="justify-content: center;">💛 دعم عبر العملات الرقمية</h2>
+      <div class="crypto-grid">
+        <div class="crypto-card">
+          <h3 style="color: var(--gold);">Bitcoin (BTC)</h3>
+          <img src="btc.jpg" width="150" height="150" alt="BTC QR" />
+          <div class="addr" id="btcAddr">bc1q6cnsykmvem6zgw8wag3ygee0jkhtxj6rkp2nrm</div>
+          <button class="mini-btn primary" onclick="copyText('bc1q6cnsykmvem6zgw8wag3ygee0jkhtxj6rkp2nrm')">نسخ عنوان BTC</button>
+        </div>
+
+        <div class="crypto-card">
+          <h3 style="color: var(--gold);">Ethereum (ETH)</h3>
+          <img src="eth.jpg" width="150" height="150" alt="ETH QR" />
+          <div class="addr" id="ethAddr">0x7Ae1825ddE196925dB8B7832F436cA0eAeaF932c</div>
+          <button class="mini-btn primary" onclick="copyText('0x7Ae1825ddE196925dB8B7832F436cA0eAeaF932c')">نسخ عنوان ETH</button>
+        </div>
+      </div>
+      <button class="mini-btn" style="padding: 10px 24px;" onclick="load_menu()">رجوع إلى القائمة</button>
+    </section>
   </div>
-  <script src="assets/offline.js"></script>
-  <script src="assets/app.js"></script>
+
+  <div id="toast" class="toast">تم النسخ</div>
+
+  <script>
+    const defaultMsg = "مركز النجوم — PS4 Exploit Host";
+    function setMsg(t) { document.getElementById("msgs").textContent = t; }
+    function resetMsg() { document.getElementById("msgs").textContent = defaultMsg; }
+
+    function donations() {
+      document.getElementById("crypto").style.display = "block";
+      document.getElementById("menu").style.display = "none";
+    }
+
+    function load_menu() {
+      document.getElementById("menu").style.display = "block";
+      document.getElementById("crypto").style.display = "none";
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const toast = document.getElementById("toast");
+      toast.textContent = "تم النسخ: " + text;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    document.getElementById("yr").textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
