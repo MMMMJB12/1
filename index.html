@@ -10,8 +10,8 @@
   <style>
     :root {
       --bg-fallback: #060d1b;
-      --card-bg: rgba(9, 18, 36, 0.78);
-      --card-hover: rgba(15, 31, 61, 0.92);
+      --card-bg: rgba(9, 18, 36, 0.9);
+      --card-hover: rgba(15, 31, 61, 0.96);
       --border: rgba(77, 166, 255, 0.28);
       --border-glow: rgba(0, 217, 255, 0.75);
       --accent: #00b8ff;
@@ -30,18 +30,13 @@
 
     html, body {
       min-height: 100vh;
-      background-color: var(--bg-fallback) !important;
-      background-image: url("img1.jpg") !important;
-      background-position: center center !important;
-      background-size: cover !important;
-      background-repeat: no-repeat !important;
-      background-attachment: fixed !important;
+      background: var(--bg-fallback) url("img1.jpg") center / cover no-repeat !important;
       color: var(--text) !important;
       font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
       overflow-x: hidden;
     }
 
-    /* طبقة الخلفية المصورة */
+    /* طبقة الخلفية المصورة (محسّنة لـ PS4 بدون fixed أو filter ثقيل) */
     .bg-media {
       position: fixed;
       inset: 0;
@@ -51,7 +46,7 @@
       object-position: center;
       z-index: -3;
       pointer-events: none;
-      filter: contrast(1.06) saturate(1.18);
+      transform: translateZ(0);
     }
 
     .bg-vignette {
@@ -59,7 +54,7 @@
       inset: 0;
       background:
         radial-gradient(circle at 50% 18%, rgba(0, 184, 255, 0.14), transparent 52%),
-        linear-gradient(180deg, rgba(4, 9, 20, 0.42) 0%, rgba(4, 9, 20, 0.82) 60%, rgba(3, 7, 15, 0.96) 100%);
+        linear-gradient(180deg, rgba(4, 9, 20, 0.45) 0%, rgba(4, 9, 20, 0.84) 60%, rgba(3, 7, 15, 0.97) 100%);
       z-index: -2;
       pointer-events: none;
     }
@@ -72,22 +67,19 @@
 
     /* شريط الهاتف العلوي الواضح */
     .top-phone-bar {
-      position: sticky;
-      top: 12px;
-      z-index: 40;
+      position: relative;
+      z-index: 10;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      background: rgba(6, 15, 32, 0.9);
+      background: rgba(6, 15, 32, 0.94);
       border: 1px solid rgba(0, 217, 255, 0.5);
       border-radius: 18px;
       padding: 12px 18px;
       margin-bottom: 16px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
 
     .phone-info {
@@ -113,7 +105,6 @@
       color: #ffffff;
       letter-spacing: 0.5px;
       direction: ltr;
-      text-shadow: 0 0 16px rgba(0, 184, 255, 0.45);
     }
 
     .phone-actions {
@@ -129,9 +120,7 @@
       border-radius: 24px;
       padding: 28px 22px;
       text-align: center;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
       margin-bottom: 24px;
     }
 
@@ -153,9 +142,7 @@
       font-size: clamp(1.45rem, 3.2vw, 2.3rem);
       font-weight: 800;
       line-height: 1.3;
-      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 55%, #38bdf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #e0f2fe;
       margin-bottom: 8px;
     }
 
@@ -209,20 +196,20 @@
       padding: 18px;
       color: var(--text);
       cursor: pointer;
-      backdrop-filter: blur(12px);
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
 
-    .host-card:hover {
-      transform: translateY(-4px);
+    .host-card:hover,
+    .host-card:focus-visible {
+      transform: translateY(-2px);
       border-color: var(--border-glow);
       background: var(--card-hover);
-      box-shadow: 0 16px 34px rgba(0, 184, 255, 0.2);
+      outline: none;
     }
 
     .host-card.featured {
       grid-column: 1 / -1;
-      background: linear-gradient(125deg, rgba(29, 118, 255, 0.34), rgba(0, 198, 255, 0.16));
+      background: linear-gradient(125deg, rgba(29, 118, 255, 0.42), rgba(0, 198, 255, 0.22));
       border-color: rgba(0, 217, 255, 0.65);
     }
 
@@ -273,15 +260,15 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
-      backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
       gap: 12px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
 
-    .social-card:hover {
-      transform: translateY(-3px);
+    .social-card:hover,
+    .social-card:focus-within {
+      transform: translateY(-2px);
       border-color: var(--border-glow);
     }
 
@@ -329,16 +316,18 @@
       font-size: 0.85rem;
       font-weight: 700;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       cursor: pointer;
-      transition: 0.18s ease;
+      transition: background 0.12s ease, border-color 0.12s ease;
       white-space: nowrap;
     }
 
-    .mini-btn:hover {
+    .mini-btn:hover,
+    .mini-btn:focus-visible {
       background: rgba(0, 184, 255, 0.26);
       border-color: var(--accent);
+      outline: none;
     }
 
     .mini-btn.primary {
@@ -354,7 +343,6 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 20px;
-      backdrop-filter: blur(12px);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -370,7 +358,6 @@
       color: var(--gold);
       font-weight: 800;
       cursor: pointer;
-      transition: 0.18s ease;
     }
 
     .donate-btn:hover {
@@ -397,7 +384,6 @@
       border-radius: 22px;
       padding: 28px 20px;
       text-align: center;
-      backdrop-filter: blur(14px);
     }
 
     .crypto-grid {
@@ -433,7 +419,7 @@
       position: fixed;
       bottom: 22px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      transform: translateX(-50%);
       background: #0b1b33;
       color: #fff;
       border: 1px solid var(--success);
@@ -443,13 +429,12 @@
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: 0.25s ease;
+      transition: opacity 0.18s ease;
       z-index: 99;
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
@@ -461,6 +446,7 @@
     src="img1.jpg"
     alt=""
     aria-hidden="true"
+    decoding="async"
     onerror="if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = 'bg.jpg'; } else if (this.dataset.fb === '1') { this.dataset.fb = '2'; this.src = encodeURI('النجوم_2.jpg'); } else { this.style.display = 'none'; }"
   />
   <div class="bg-vignette" aria-hidden="true"></div>
@@ -474,7 +460,7 @@
       <div class="phone-actions">
         <a class="mini-btn primary" href="tel:+9647840022295">اتصال</a>
         <a class="mini-btn" href="https://wa.me/9647840022295" target="_blank" rel="noopener">واتساب</a>
-        <button class="mini-btn" onclick="copyText('07840022295')">نسخ الرقم</button>
+        <button class="mini-btn" type="button" onclick="copyText('07840022295')">نسخ الرقم</button>
         <button id="soundToggleBtn" class="mini-btn" type="button" onclick="toggleSound()">🔊 الصوت: يعمل</button>
       </div>
     </div>
@@ -494,9 +480,10 @@
       <section class="host-grid">
         <button
           class="host-card featured"
+          type="button"
           onmouseover="setMsg('GoldHEN Multi FW — دعم تلقائي لإصدارات 5.05 ومن 7.00 إلى 14.02')"
           onmouseout="resetMsg()"
-          onclick="navigateWithSound('g2all/index.html', true)"
+          onclick="navigateInstant('g2all/index.html', true)"
         >
           <div class="host-top">
             <span class="host-name">GoldHEN Multi FW</span>
@@ -507,9 +494,10 @@
 
         <button
           class="host-card"
+          type="button"
           onmouseover="setMsg('PS4 5.05 FW Host v2.5')"
           onmouseout="resetMsg()"
-          onclick="navigateWithSound('505/index.html', true)"
+          onclick="navigateInstant('505/index.html', true)"
         >
           <div class="host-top">
             <span class="host-name">5.05 FW v2.5</span>
@@ -572,9 +560,10 @@
 
         <button
           class="host-card"
+          type="button"
           onmouseover="setMsg('استعادة دليل المستخدم بدون الحاجة إلى DNS')"
           onmouseout="resetMsg()"
-          onclick="navigateWithSound('restore/index.html', true)"
+          onclick="navigateInstant('restore/index.html', true)"
         >
           <div class="host-top">
             <span class="host-name">Restore Host</span>
@@ -601,7 +590,7 @@
           <div class="card-actions">
             <a class="mini-btn primary" href="tel:+9647840022295">اتصال</a>
             <a class="mini-btn" href="https://wa.me/9647840022295" target="_blank" rel="noopener">واتساب</a>
-            <button class="mini-btn" onclick="copyText('07840022295')">نسخ</button>
+            <button class="mini-btn" type="button" onclick="copyText('07840022295')">نسخ</button>
           </div>
         </div>
 
@@ -615,7 +604,7 @@
           </div>
           <div class="card-actions">
             <a class="mini-btn primary" href="https://t.me/staregame1" target="_blank" rel="noopener">فتح القناة</a>
-            <button class="mini-btn" onclick="copyText('@staregame1')">نسخ</button>
+            <button class="mini-btn" type="button" onclick="copyText('@staregame1')">نسخ</button>
           </div>
         </div>
 
@@ -629,7 +618,7 @@
           </div>
           <div class="card-actions">
             <a class="mini-btn primary" href="https://instagram.com/stare_game.1" target="_blank" rel="noopener">فتح الحساب</a>
-            <button class="mini-btn" onclick="copyText('@stare_game.1')">نسخ</button>
+            <button class="mini-btn" type="button" onclick="copyText('@stare_game.1')">نسخ</button>
           </div>
         </div>
 
@@ -643,7 +632,7 @@
           </div>
           <div class="card-actions">
             <a class="mini-btn primary" href="https://www.tiktok.com/@stare.game" target="_blank" rel="noopener">فتح الحساب</a>
-            <button class="mini-btn" onclick="copyText('@stare.game')">نسخ</button>
+            <button class="mini-btn" type="button" onclick="copyText('@stare.game')">نسخ</button>
           </div>
         </div>
       </section>
@@ -654,7 +643,7 @@
           Base by <a href="https://twitter.com/GamerHack93" target="_blank" rel="noopener">@GamerHack93</a>
           • شكر خاص لجميع مطوري المشهد.
         </div>
-        <button class="donate-btn" onclick="donations()">💛 دعم وتبرعات (Crypto)</button>
+        <button class="donate-btn" type="button" onclick="donations()">💛 دعم وتبرعات (Crypto)</button>
       </footer>
     </main>
 
@@ -663,19 +652,19 @@
       <div class="crypto-grid">
         <div class="crypto-card">
           <h3 style="color: var(--gold);">Bitcoin (BTC)</h3>
-          <img src="btc.jpg" width="150" height="150" alt="BTC QR" />
+          <img src="btc.jpg" width="150" height="150" alt="BTC QR" loading="lazy" />
           <div class="addr" id="btcAddr">bc1q6cnsykmvem6zgw8wag3ygee0jkhtxj6rkp2nrm</div>
-          <button class="mini-btn primary" onclick="copyText('bc1q6cnsykmvem6zgw8wag3ygee0jkhtxj6rkp2nrm')">نسخ عنوان BTC</button>
+          <button class="mini-btn primary" type="button" onclick="copyText('bc1q6cnsykmvem6zgw8wag3ygee0jkhtxj6rkp2nrm')">نسخ عنوان BTC</button>
         </div>
 
         <div class="crypto-card">
           <h3 style="color: var(--gold);">Ethereum (ETH)</h3>
-          <img src="eth.jpg" width="150" height="150" alt="ETH QR" />
+          <img src="eth.jpg" width="150" height="150" alt="ETH QR" loading="lazy" />
           <div class="addr" id="ethAddr">0x7Ae1825ddE196925dB8B7832F436cA0eAeaF932c</div>
-          <button class="mini-btn primary" onclick="copyText('0x7Ae1825ddE196925dB8B7832F436cA0eAeaF932c')">نسخ عنوان ETH</button>
+          <button class="mini-btn primary" type="button" onclick="copyText('0x7Ae1825ddE196925dB8B7832F436cA0eAeaF932c')">نسخ عنوان ETH</button>
         </div>
       </div>
-      <button class="mini-btn" style="padding: 10px 24px;" onclick="load_menu()">رجوع إلى القائمة</button>
+      <button class="mini-btn" type="button" style="padding: 10px 24px;" onclick="load_menu()">رجوع إلى القائمة</button>
     </section>
   </div>
 
@@ -685,7 +674,6 @@
     const defaultMsg = "مركز النجوم — PS4 Exploit Host";
     let soundEnabled = localStorage.getItem("stars_sound") !== "off";
     let audioCtx = null;
-    let lastHoverAt = 0;
 
     function getAudioCtx() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -695,7 +683,7 @@
       return audioCtx;
     }
 
-    function playTone(freq, duration = 0.06, type = "sine", gainVal = 0.05, delay = 0) {
+    function playTone(freq, duration = 0.05, type = "sine", gainVal = 0.05, delay = 0) {
       if (!soundEnabled) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
@@ -707,30 +695,23 @@
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + duration + 0.02);
-    }
-
-    function playHoverSound() {
-      const now = performance.now();
-      if (now - lastHoverAt < 75) return;
-      lastHoverAt = now;
-      playTone(620, 0.035, "triangle", 0.025);
+      osc.stop(now + duration + 0.015);
     }
 
     function playClickSound() {
-      playTone(520, 0.055, "sine", 0.06, 0);
-      playTone(840, 0.08, "triangle", 0.05, 0.045);
+      playTone(540, 0.045, "sine", 0.055, 0);
+      playTone(820, 0.065, "triangle", 0.045, 0.035);
     }
 
     function playCopySound() {
-      playTone(740, 0.06, "sine", 0.05, 0);
-      playTone(1046, 0.09, "sine", 0.05, 0.06);
+      playTone(760, 0.05, "sine", 0.045, 0);
+      playTone(1046, 0.075, "sine", 0.045, 0.045);
     }
 
     function updateSoundBtn() {
@@ -746,19 +727,20 @@
       if (soundEnabled) playClickSound();
     }
 
-    function navigateWithSound(url, replace = false) {
+    function navigateInstant(url, replace = false) {
       playClickSound();
-      setTimeout(() => {
-        if (replace) location.replace(url);
-        else location.href = url;
-      }, 95);
+      if (replace) location.replace(url);
+      else location.href = url;
     }
 
     function setMsg(t) {
-      document.getElementById("msgs").textContent = t;
-      playHoverSound();
+      const el = document.getElementById("msgs");
+      if (el.textContent !== t) el.textContent = t;
     }
-    function resetMsg() { document.getElementById("msgs").textContent = defaultMsg; }
+    function resetMsg() {
+      const el = document.getElementById("msgs");
+      if (el.textContent !== defaultMsg) el.textContent = defaultMsg;
+    }
 
     function donations() {
       playClickSound();
@@ -779,27 +761,14 @@
       toast.textContent = "تم النسخ: " + text;
       toast.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 1500);
     }
 
-    document.querySelectorAll("a.host-card, .mini-btn, .donate-btn").forEach((el) => {
-      el.addEventListener("mouseenter", playHoverSound);
-      if (el.tagName === "A") {
-        el.addEventListener("click", (e) => {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || el.target === "_blank") {
-            playClickSound();
-            return;
-          }
-          const href = el.getAttribute("href");
-          if (!href || href.startsWith("tel:") || href.startsWith("#")) {
-            playClickSound();
-            return;
-          }
-          e.preventDefault();
-          navigateWithSound(href, false);
-        });
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("a.host-card, .mini-btn, .donate-btn")) {
+        playClickSound();
       }
-    });
+    }, { passive: true });
 
     updateSoundBtn();
     document.getElementById("yr").textContent = new Date().getFullYear();
