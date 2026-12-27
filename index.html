@@ -31,6 +31,11 @@
     html, body {
       min-height: 100vh;
       background-color: var(--bg-fallback) !important;
+      background-image: url("img1.jpg") !important;
+      background-position: center center !important;
+      background-size: cover !important;
+      background-repeat: no-repeat !important;
+      background-attachment: fixed !important;
       color: var(--text) !important;
       font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
       overflow-x: hidden;
@@ -396,14 +401,14 @@
   </style>
 </head>
 <body>
-  <!-- الخلفية: جرّب bg.jpg أولاً، وإذا غير موجود يبدّل تلقائياً إلى النجوم_2.jpg -->
+  <!-- الخلفية: تستخدم img1.jpg أولاً، وإذا غير موجود تبدّل إلى bg.jpg ثم النجوم_2.jpg -->
   <img
     id="bgImg"
     class="bg-media"
-    src="bg.jpg"
+    src="img1.jpg"
     alt=""
     aria-hidden="true"
-    onerror="if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = encodeURI('النجوم_2.jpg'); } else { this.style.display = 'none'; }"
+    onerror="if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = 'bg.jpg'; } else if (this.dataset.fb === '1') { this.dataset.fb = '2'; this.src = encodeURI('النجوم_2.jpg'); } else { this.style.display = 'none'; }"
   />
   <div class="bg-vignette" aria-hidden="true"></div>
 
