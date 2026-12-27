@@ -67,7 +67,59 @@
     .container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 18px 64px;
+      padding: 20px 18px 64px;
+    }
+
+    /* شريط الهاتف العلوي الواضح */
+    .top-phone-bar {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(6, 15, 32, 0.9);
+      border: 1px solid rgba(0, 217, 255, 0.5);
+      border-radius: 18px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .phone-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .phone-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(255, 212, 59, 0.14);
+      border: 1px solid rgba(255, 212, 59, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .phone-number {
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      direction: ltr;
+      text-shadow: 0 0 16px rgba(0, 184, 255, 0.45);
+    }
+
+    .phone-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* الهيدر */
@@ -272,7 +324,7 @@
       flex: 1;
       text-align: center;
       text-decoration: none;
-      padding: 9px 10px;
+      padding: 9px 12px;
       border-radius: 11px;
       font-size: 0.85rem;
       font-weight: 700;
@@ -281,6 +333,7 @@
       color: var(--text);
       cursor: pointer;
       transition: 0.18s ease;
+      white-space: nowrap;
     }
 
     .mini-btn:hover {
@@ -413,6 +466,19 @@
   <div class="bg-vignette" aria-hidden="true"></div>
 
   <div class="container">
+    <div class="top-phone-bar" aria-label="رقم الهاتف للتواصل">
+      <div class="phone-info">
+        <span class="phone-badge">📞 تواصل مباشر</span>
+        <span class="phone-number">07840022295</span>
+      </div>
+      <div class="phone-actions">
+        <a class="mini-btn primary" href="tel:+9647840022295">اتصال</a>
+        <a class="mini-btn" href="https://wa.me/9647840022295" target="_blank" rel="noopener">واتساب</a>
+        <button class="mini-btn" onclick="copyText('07840022295')">نسخ الرقم</button>
+        <button id="soundToggleBtn" class="mini-btn" type="button" onclick="toggleSound()">🔊 الصوت: يعمل</button>
+      </div>
+    </div>
+
     <header class="hero">
       <div class="brand-pill">STARS CENTER • PLAYSTATION HOST</div>
       <h1 id="msgs">مركز النجوم — PS4 Exploit Host</h1>
@@ -430,7 +496,7 @@
           class="host-card featured"
           onmouseover="setMsg('GoldHEN Multi FW — دعم تلقائي لإصدارات 5.05 ومن 7.00 إلى 14.02')"
           onmouseout="resetMsg()"
-          onclick="location.replace('g2all/index.html')"
+          onclick="navigateWithSound('g2all/index.html', true)"
         >
           <div class="host-top">
             <span class="host-name">GoldHEN Multi FW</span>
@@ -443,7 +509,7 @@
           class="host-card"
           onmouseover="setMsg('PS4 5.05 FW Host v2.5')"
           onmouseout="resetMsg()"
-          onclick="location.replace('505/index.html')"
+          onclick="navigateWithSound('505/index.html', true)"
         >
           <div class="host-top">
             <span class="host-name">5.05 FW v2.5</span>
@@ -508,7 +574,7 @@
           class="host-card"
           onmouseover="setMsg('استعادة دليل المستخدم بدون الحاجة إلى DNS')"
           onmouseout="resetMsg()"
-          onclick="location.replace('restore/index.html')"
+          onclick="navigateWithSound('restore/index.html', true)"
         >
           <div class="host-top">
             <span class="host-name">Restore Host</span>
@@ -617,20 +683,97 @@
 
   <script>
     const defaultMsg = "مركز النجوم — PS4 Exploit Host";
-    function setMsg(t) { document.getElementById("msgs").textContent = t; }
+    let soundEnabled = localStorage.getItem("stars_sound") !== "off";
+    let audioCtx = null;
+    let lastHoverAt = 0;
+
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.06, type = "sine", gainVal = 0.05, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playHoverSound() {
+      const now = performance.now();
+      if (now - lastHoverAt < 75) return;
+      lastHoverAt = now;
+      playTone(620, 0.035, "triangle", 0.025);
+    }
+
+    function playClickSound() {
+      playTone(520, 0.055, "sine", 0.06, 0);
+      playTone(840, 0.08, "triangle", 0.05, 0.045);
+    }
+
+    function playCopySound() {
+      playTone(740, 0.06, "sine", 0.05, 0);
+      playTone(1046, 0.09, "sine", 0.05, 0.06);
+    }
+
+    function updateSoundBtn() {
+      const btn = document.getElementById("soundToggleBtn");
+      if (!btn) return;
+      btn.textContent = soundEnabled ? "🔊 الصوت: يعمل" : "🔇 الصوت: مكتوم";
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("stars_sound", soundEnabled ? "on" : "off");
+      updateSoundBtn();
+      if (soundEnabled) playClickSound();
+    }
+
+    function navigateWithSound(url, replace = false) {
+      playClickSound();
+      setTimeout(() => {
+        if (replace) location.replace(url);
+        else location.href = url;
+      }, 95);
+    }
+
+    function setMsg(t) {
+      document.getElementById("msgs").textContent = t;
+      playHoverSound();
+    }
     function resetMsg() { document.getElementById("msgs").textContent = defaultMsg; }
 
     function donations() {
+      playClickSound();
       document.getElementById("crypto").style.display = "block";
       document.getElementById("menu").style.display = "none";
     }
 
     function load_menu() {
+      playClickSound();
       document.getElementById("menu").style.display = "block";
       document.getElementById("crypto").style.display = "none";
     }
 
     function copyText(text) {
+      playCopySound();
       navigator.clipboard?.writeText(text).catch(() => {});
       const toast = document.getElementById("toast");
       toast.textContent = "تم النسخ: " + text;
@@ -639,6 +782,26 @@
       window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
     }
 
+    document.querySelectorAll("a.host-card, .mini-btn, .donate-btn").forEach((el) => {
+      el.addEventListener("mouseenter", playHoverSound);
+      if (el.tagName === "A") {
+        el.addEventListener("click", (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || el.target === "_blank") {
+            playClickSound();
+            return;
+          }
+          const href = el.getAttribute("href");
+          if (!href || href.startsWith("tel:") || href.startsWith("#")) {
+            playClickSound();
+            return;
+          }
+          e.preventDefault();
+          navigateWithSound(href, false);
+        });
+      }
+    });
+
+    updateSoundBtn();
     document.getElementById("yr").textContent = new Date().getFullYear();
   </script>
 </body>
