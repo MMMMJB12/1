@@ -1,10 +1,39 @@
 <!DOCTYPE html>
-<html>
+<html dir="rtl" lang="ar">
 <head>
-<title>PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host by GamerHack</title>
+<meta charset="UTF-8">
+<title>مركز النجوم - PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host</title>
 <link rel="stylesheet" href="style.css">
-</head>
-<body>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 100vh !important;
+    color: #ffffff !important;
+    font-family: Tahoma, Arial, sans-serif;
+    text-align: center;
+    overflow-x: hidden;
+    background: linear-gradient(135deg, #020b1c 0%, #062254 35%, #0b4f9c 70%, #0088cc 100%) !important;
+  }
+  .wave-wrap { position: fixed; left: 0; bottom: 0; width: 100%; height: 160px; overflow: hidden; pointer-events: none; z-index: 0; }
+  .wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; background-repeat: repeat-x; background-position: 0 bottom; transform: translate3d(0, 0, 0); will-change: transform; }
+  .wave1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,60 C300,120 900,0 1200,60 L1200,120 L0,120 Z' fill='%2348cae4' fill-opacity='0.35'/%3E%3C/svg%3E"); background-size: 50% 110px; animation: waveMove 12s linear infinite; }
+  .wave2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,70 C300,10 900,110 1200,70 L1200,120 L0,120 Z' fill='%230096c7' fill-opacity='0.45'/%3E%3C/svg%3E"); background-size: 50% 95px; animation: waveMove 8s linear infinite reverse; }
+  .wave3 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,80 C300,120 900,20 1200,80 L1200,120 L0,120 Z' fill='%2303071e' fill-opacity='0.65'/%3E%3C/svg%3E"); background-size: 50% 80px; animation: waveMove 16s linear infinite; }
+  @keyframes waveMove { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+  .container { position: relative; z-index: 2; padding: 36px 20px 180px; }
+  .brand-logo { margin: 18px auto 12px; font-size: 54px; font-weight: 800; letter-spacing: 1px; color: #e0f9ff; text-shadow: 0 0 16px rgba(72, 202, 228, 0.7), 0 4px 16px rgba(0, 0, 0, 0.5); }
+  .brand-logo .star { color: #48cae4; margin: 0 10px; }
+  .subtitle { margin: 0 auto 24px; font-size: 20px; color: #caf0f8; }
+  hr { border: 0; height: 2px; width: 80%; margin: 20px auto; background: linear-gradient(90deg, transparent, rgba(72, 202, 228, 0.9), transparent); }
+  #msgs { font-size: 30px; margin-top: 77px; margin-bottom: 100px; color: #f0fbff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+  .footer-info { position: relative; z-index: 3; margin: 30px auto 20px; padding: 18px 22px; max-width: 860px; background: rgba(3, 12, 36, 0.8); border: 1px solid rgba(144, 224, 239, 0.35); border-radius: 16px; color: #e6f7ff; font-size: 16px; line-height: 1.9; }
+  .footer-info .address { font-weight: 700; color: #90e0ef; margin-bottom: 6px; }
+  .footer-info .contacts { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 26px; margin-top: 6px; }
+  .footer-info a { color: #ffffff; text-decoration: none; border-bottom: 1px dashed rgba(144, 224, 239, 0.6); padding-bottom: 1px; }
+  .footer-info a:hover { color: #48cae4; border-bottom-color: #48cae4; }
+</style>
 <script>
 var uaFull = navigator.userAgent;
 var match = uaFull.match(/PlayStation 4[ /]([\d.]+)/i);
@@ -13,15 +42,17 @@ var fwVersion = isPS4 ? match[1] : "Unknown";
 var fwNum = parseFloat(fwVersion);
 
 function onScriptError() {
-    msgs.innerHTML = "Content not Found! - Clear Browser Data and Re-Install Cache ...";
+    var msgs = document.getElementById("msgs");
+    if (msgs) msgs.innerHTML = "Content not Found! - Clear Browser Data and Re-Install Cache ...";
 }
 
 if (!isPS4) {
-    document.addEventListener("DOMContentLoaded", () => {
-        msgs.innerHTML = "Only for PS4 with Firmware 5.05 and 7.00 to 14.02";
+    document.addEventListener("DOMContentLoaded", function () {
+        var msgs = document.getElementById("msgs");
+        if (msgs) msgs.innerHTML = "Only for PS4 with Firmware 5.05 and 7.00 to 14.02";
     });
 } else {
-    if (window.applicationCache.status == '0') {
+    if (window.applicationCache && window.applicationCache.status == 0) {
         if (fwNum == 5.05 || fwNum == 5.07) {
             window.location.replace("cache505.html");
         } else if (fwNum >= 7.00 && fwNum <= 8.52) {
@@ -29,8 +60,9 @@ if (!isPS4) {
         } else if (fwNum >= 9.00 && fwNum <= 14.02) {
             window.location.replace("cachewobkot.html");
         } else {
-            document.addEventListener("DOMContentLoaded", () => {
-                msgs.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
+            document.addEventListener("DOMContentLoaded", function () {
+                var msgs = document.getElementById("msgs");
+                if (msgs) msgs.innerHTML = 'Unsupported Firmware: <span style="color: #ff4d4d;">' + fwVersion + '</span>';
             });
         }
     } else {
@@ -39,21 +71,19 @@ if (!isPS4) {
             script.src = "505/exploit.js";
             script.onerror = onScriptError;
             document.head.appendChild(script);
-        }
-        else if (fwNum >= 7.00 && fwNum <= 8.52) {
+        } else if (fwNum >= 7.00 && fwNum <= 8.52) {
             var script = document.createElement('script');
             script.type = 'module';
             script.src = "700/alert.js";
             script.onerror = onScriptError;
             document.head.appendChild(script);
-        }
-        else if (fwNum >= 9.00 && fwNum <= 14.02) {
+        } else if (fwNum >= 9.00 && fwNum <= 14.02) {
             var script = document.createElement('script');
             script.src = "wobkot/main.js";
             script.onerror = onScriptError;
             script.onload = function () {
                 setTimeout(function () {
-                    main();
+                    if (typeof main === "function") main();
                 }, 100);
             };
             document.head.appendChild(script);
@@ -61,12 +91,23 @@ if (!isPS4) {
     }
 }
 </script>
-<h1>PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host by GamerHack</h1>
-<hr>
-<br>
-<h1 id=msgs style="font-size: 30px;margin-top: 77px;margin-bottom: 455px;">Loading GoldHEN v2.4b19.3... Please Wait</h1>
-<h1 style="margin-top: 43px;">Special Thanks to:<a href="https://twitter.com/_AlAzif" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@_AlAzif</a>ChendoChap<a href="https://x.com/Kameleonre_" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@Kameleonre_</a>SiSTR0 Abc ...</h1>
-<script>
-</script>
+</head>
+<body>
+<div class="container">
+  <div class="brand-logo"><span class="star">★</span>مركز النجوم<span class="star">★</span></div>
+  <div class="subtitle">PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host</div>
+  <hr>
+  <h1 id="msgs">Loading GoldHEN v2.4b19.3... Please Wait</h1>
+  <footer class="footer-info">
+    <div class="address">العنوان: النجف الأشرف - حي السلام - أربع شوارع - مقابل مسبح أمواج</div>
+    <div class="contacts">
+      <span>الهاتف / واتساب: <a href="tel:07840022295">07840022295</a></span>
+      <span>إنستغرام: <a href="https://instagram.com/stare_game.1" target="_blank">@stare_game.1</a></span>
+      <span>تيك توك: <a href="https://tiktok.com/@stare.game" target="_blank">@stare.game</a></span>
+      <span>تيليغرام: <a href="https://t.me/staregame1" target="_blank">@staregame1</a></span>
+    </div>
+  </footer>
+</div>
+<div class="wave-wrap"><div class="wave wave1"></div><div class="wave wave2"></div><div class="wave wave3"></div></div>
 </body>
 </html>

@@ -1,19 +1,64 @@
 <!DOCTYPE html>
-<html manifest="cache.manifest">
+<html manifest="cache.manifest" dir="rtl" lang="ar">
 <head>
-<title>PS4 9.00 FW GoldHEN Host by GamerHack</title>
+<meta charset="UTF-8">
+<title>مركز النجوم - PS4 9.00 FW GoldHEN Host</title>
 <link rel="stylesheet" href="../style.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 100vh !important;
+    color: #ffffff !important;
+    font-family: Tahoma, Arial, sans-serif;
+    text-align: center;
+    overflow-x: hidden;
+    background: linear-gradient(135deg, #020b1c 0%, #062254 35%, #0b4f9c 70%, #0088cc 100%) !important;
+  }
+  .wave-wrap { position: fixed; left: 0; bottom: 0; width: 100%; height: 160px; overflow: hidden; pointer-events: none; z-index: 0; }
+  .wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; background-repeat: repeat-x; background-position: 0 bottom; transform: translate3d(0, 0, 0); will-change: transform; }
+  .wave1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,60 C300,120 900,0 1200,60 L1200,120 L0,120 Z' fill='%2348cae4' fill-opacity='0.35'/%3E%3C/svg%3E"); background-size: 50% 110px; animation: waveMove 12s linear infinite; }
+  .wave2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,70 C300,10 900,110 1200,70 L1200,120 L0,120 Z' fill='%230096c7' fill-opacity='0.45'/%3E%3C/svg%3E"); background-size: 50% 95px; animation: waveMove 8s linear infinite reverse; }
+  .wave3 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,80 C300,120 900,20 1200,80 L1200,120 L0,120 Z' fill='%2303071e' fill-opacity='0.65'/%3E%3C/svg%3E"); background-size: 50% 80px; animation: waveMove 16s linear infinite; }
+  @keyframes waveMove { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+  .container { position: relative; z-index: 2; padding: 36px 20px 180px; }
+  .brand-logo { margin: 18px auto 12px; font-size: 54px; font-weight: 800; letter-spacing: 1px; color: #e0f9ff; text-shadow: 0 0 16px rgba(72, 202, 228, 0.7), 0 4px 16px rgba(0, 0, 0, 0.5); }
+  .brand-logo .star { color: #48cae4; margin: 0 10px; }
+  .subtitle { margin: 0 auto 24px; font-size: 20px; color: #caf0f8; }
+  hr { border: 0; height: 2px; width: 80%; margin: 20px auto; background: linear-gradient(90deg, transparent, rgba(72, 202, 228, 0.9), transparent); }
+  #msgs { font-size: 30px; margin-top: 77px; margin-bottom: 100px; color: #f0fbff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+  .footer-info { position: relative; z-index: 3; margin: 30px auto 20px; padding: 18px 22px; max-width: 860px; background: rgba(3, 12, 36, 0.8); border: 1px solid rgba(144, 224, 239, 0.35); border-radius: 16px; color: #e6f7ff; font-size: 16px; line-height: 1.9; }
+  .footer-info .address { font-weight: 700; color: #90e0ef; margin-bottom: 6px; }
+  .footer-info .contacts { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 26px; margin-top: 6px; }
+  .footer-info a { color: #ffffff; text-decoration: none; border-bottom: 1px dashed rgba(144, 224, 239, 0.6); padding-bottom: 1px; }
+  .footer-info a:hover { color: #48cae4; border-bottom-color: #48cae4; }
+</style>
 </head>
 <body>
 <script>
 history.replaceState(null,null,'index.html');var histlength=history.length;history.go(-histlength);
-function DLProgress(e){Percent=(Math.round(e.loaded / e.total * 100));setTimeout(function(){window.msgs.innerHTML="Installing Offline Cache: " + Percent + "%";},500)}
-function DisplayCacheProgress(){setTimeout(function(){window.msgs.innerHTML="Cache Installed Successfully ✔";},1500);setTimeout(function(){window.msgs.innerHTML="Now Close And Re-Open Your Browser ...";},3500);}window.applicationCache.addEventListener("progress",DLProgress,false);window.applicationCache.oncached=function(e){DisplayCacheProgress();};window.applicationCache.onupdateready=function(e){DisplayCacheProgress();};
+function DLProgress(e){if(!e.total)return;var Percent=Math.round(e.loaded / e.total * 100);setTimeout(function(){window.msgs.textContent="Installing Offline Cache: " + Percent + "%";},500);}
+function DisplayCacheProgress(){setTimeout(function(){window.msgs.textContent="Cache Installed Successfully ✔";},1500);setTimeout(function(){window.msgs.textContent="Now Close And Re-Open Your Browser ...";},3500);}
+window.applicationCache.addEventListener("progress",DLProgress,false);
+window.applicationCache.oncached=function(e){DisplayCacheProgress();};
+window.applicationCache.onupdateready=function(e){DisplayCacheProgress();};
 </script>
-<h1>PS4 9.00 FW GoldHEN Host by GamerHack</h1>
-<hr>
-<br>
-<h1 id="msgs" style="font-size: 30px;margin-top: 77px;margin-bottom: 455px;">Wait a Moment...</h1>
-<h1 style="margin-top: 43px;">Special Thanks to:<a href="https://twitter.com/sleirsgoevy" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@sleirsgoevy</a>ChendoChap<a href="https://twitter.com/Znullptr" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@Znullptr</a>SiSTR0</h1>
+<div class="container">
+  <div class="brand-logo"><span class="star">★</span>مركز النجوم<span class="star">★</span></div>
+  <div class="subtitle">PS4 9.00 FW GoldHEN Host</div>
+  <hr>
+  <h1 id="msgs">Wait a Moment...</h1>
+  <footer class="footer-info">
+    <div class="address">العنوان: النجف الأشرف - حي السلام - أربع شوارع - مقابل مسبح أمواج</div>
+    <div class="contacts">
+      <span>الهاتف / واتساب: <a href="tel:07840022295">07840022295</a></span>
+      <span>إنستغرام: <a href="https://instagram.com/stare_game.1" target="_blank">@stare_game.1</a></span>
+      <span>تيك توك: <a href="https://tiktok.com/@stare.game" target="_blank">@stare.game</a></span>
+      <span>تيليغرام: <a href="https://t.me/staregame1" target="_blank">@staregame1</a></span>
+    </div>
+  </footer>
+</div>
+<div class="wave-wrap"><div class="wave wave1"></div><div class="wave wave2"></div><div class="wave wave3"></div></div>
 </body>
 </html>
