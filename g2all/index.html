@@ -1,71 +1,361 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
-<title>PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host by GamerHack</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مركز النجوم للإلكترونيات | PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  :root {
+    --bg-dark: #07111d;
+    --neon: #5ce1e6;
+    --neon-blue: #38bdf8;
+    --text-main: #f1f8ff;
+    --text-muted: #b8d0e6;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      linear-gradient(180deg, rgba(5, 13, 24, 0.62) 0%, rgba(5, 13, 24, 0.45) 50%, rgba(5, 13, 24, 0.78) 100%),
+      url("img1.jpg") center center / cover no-repeat fixed;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 20px 22px;
+    text-align: center;
+  }
+
+  .top-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: clamp(28px, 4.4vw, 44px);
+    font-weight: 800;
+    color: var(--neon);
+    letter-spacing: 0.5px;
+    text-shadow:
+      0 0 14px rgba(56, 189, 248, 0.65),
+      0 0 32px rgba(92, 225, 230, 0.35),
+      0 2px 10px rgba(0, 0, 0, 0.85);
+  }
+
+  .brand-sub {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  }
+
+  #msgs {
+    margin: 6px 0 0;
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--text-main);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+  }
+
+  .host-actions {
+    margin-top: 10px;
+    display: none;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .host-btn {
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid var(--neon);
+    color: var(--text-main);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .host-btn:hover {
+    background: rgba(92, 225, 230, 0.3);
+  }
+
+  .host-middle {
+    width: 100%;
+    flex: 1 0 auto;
+    min-height: 160px;
+  }
+
+  .bottom-footer {
+    width: 100%;
+    max-width: 1020px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(92, 225, 230, 0.35);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  }
+
+  .owner-address {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .owner-address strong {
+    color: var(--text-main);
+  }
+
+  .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    direction: ltr;
+  }
+
+  .contacts a {
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.18s ease;
+  }
+
+  .contacts a:hover {
+    color: var(--neon);
+  }
+
+  .contacts span {
+    color: var(--neon);
+    font-weight: 600;
+  }
+</style>
 </head>
 <body>
+<header class="top-section">
+  <h1 class="brand-title">مركز النجوم للإلكترونيات</h1>
+  <p class="brand-sub">PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host</p>
+  <h1 id="msgs">Loading GoldHEN v2.4b19.3... Please Wait</h1>
+  <div id="hostActions" class="host-actions">
+    <button type="button" class="host-btn" onclick="retryDirectHost()">تشغيل مباشر بدون كاش</button>
+    <button type="button" class="host-btn" onclick="reloadHostClean()">إعادة تحميل نظيفة</button>
+  </div>
+</header>
+
 <script>
 var uaFull = navigator.userAgent;
 var match = uaFull.match(/PlayStation 4[ /]([\d.]+)/i);
 var isPS4 = match !== null;
 var fwVersion = isPS4 ? match[1] : "Unknown";
 var fwNum = parseFloat(fwVersion);
+var _hostExecuted = false;
+var _forceDirect = false;
+
+function getMsgsEl() {
+    return document.getElementById("msgs") || (typeof msgs !== "undefined" ? msgs : null);
+}
+
+function showHostActions() {
+    var box = document.getElementById("hostActions");
+    if (box) box.style.display = "flex";
+}
+
+function clearBrowserStorageSafe() {
+    try {
+        if (window.sessionStorage) sessionStorage.clear();
+    } catch (e) {}
+    try {
+        if (window.localStorage) {
+            var keysToRemove = [];
+            for (var i = 0; i < localStorage.length; i++) {
+                var k = localStorage.key(i);
+                if (k && (k.indexOf("goldhen") !== -1 || k.indexOf("cache") !== -1 || k.indexOf("host") !== -1)) {
+                    keysToRemove.push(k);
+                }
+            }
+            for (var j = 0; j < keysToRemove.length; j++) {
+                localStorage.removeItem(keysToRemove[j]);
+            }
+        }
+    } catch (e) {}
+}
+
+function handleStorageOrCacheError(reason) {
+    var el = getMsgsEl();
+    clearBrowserStorageSafe();
+    if (el) {
+        el.innerHTML =
+            'المساحة غير كافية أو فشل الكاش! امسح بيانات المتصفح من الإعدادات أو جرّب التشغيل المباشر' +
+            (reason ? ' <span style="font-size:16px;color:#fda4af;">(' + reason + ')</span>' : '');
+    }
+    showHostActions();
+}
 
 function onScriptError() {
-    msgs.innerHTML = "Content not Found! - Clear Browser Data and Re-Install Cache ...";
+    handleStorageOrCacheError("ملف السكربت غير متوفر");
 }
 
-if (!isPS4) {
-    document.addEventListener("DOMContentLoaded", () => {
-        msgs.innerHTML = "Only for PS4 with Firmware 5.05 and 7.00 to 14.02";
-    });
-} else {
-    if (window.applicationCache.status == '0') {
-        if (fwNum == 5.05 || fwNum == 5.07) {
-            window.location.replace("cache505.html");
-        } else if (fwNum >= 7.00 && fwNum <= 8.52) {
-            window.location.replace("cache700.html");
-        } else if (fwNum >= 9.00 && fwNum <= 14.02) {
-            window.location.replace("cachewobkot.html");
-        } else {
-            document.addEventListener("DOMContentLoaded", () => {
-                msgs.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
-            });
-        }
-    } else {
-        if (fwNum == 5.05 || fwNum == 5.07) {
-            var script = document.createElement('script');
-            script.src = "505/exploit.js";
-            script.onerror = onScriptError;
-            document.head.appendChild(script);
-        }
-        else if (fwNum >= 7.00 && fwNum <= 8.52) {
-            var script = document.createElement('script');
-            script.type = 'module';
-            script.src = "700/alert.js";
-            script.onerror = onScriptError;
-            document.head.appendChild(script);
-        }
-        else if (fwNum >= 9.00 && fwNum <= 14.02) {
-            var script = document.createElement('script');
-            script.src = "wobkot/main.js";
-            script.onerror = onScriptError;
-            script.onload = function () {
-                setTimeout(function () {
-                    main();
-                }, 100);
-            };
-            document.head.appendChild(script);
-        }
+function loadPayloadScript(src, isModule, onReady) {
+    var old = document.querySelector('script[data-host-payload="1"]');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+
+    var script = document.createElement("script");
+    script.setAttribute("data-host-payload", "1");
+    script.async = false;
+    if (isModule) script.type = "module";
+    script.src = _forceDirect ? (src + (src.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now()) : src;
+
+    script.onerror = function () {
+        _hostExecuted = false;
+        onScriptError();
+    };
+
+    if (onReady) {
+        script.onload = function () {
+            try {
+                onReady();
+            } catch (err) {
+                var msg = (err && (err.name === "QuotaExceededError" || /quota|storage|space/i.test(err.message || "")))
+                    ? "QuotaExceededError"
+                    : "خطأ أثناء التشغيل";
+                handleStorageOrCacheError(msg);
+            }
+        };
+    }
+    document.head.appendChild(script);
+}
+
+function invokeGoldHENDirect() {
+    if (typeof main === "function") {
+        main();
+    } else if (window.goldhen && typeof window.goldhen.main === "function") {
+        window.goldhen.main();
     }
 }
+
+function bindAppCacheGuards() {
+    var ac = window.applicationCache;
+    if (!ac) return;
+
+    ac.addEventListener("error", function () {
+        if (!_forceDirect) {
+            handleStorageOrCacheError("AppCache Storage Full");
+        }
+    }, false);
+
+    ac.addEventListener("updateready", function () {
+        try {
+            if (ac.status === ac.UPDATEREADY) {
+                ac.swapCache();
+            }
+        } catch (e) {
+            handleStorageOrCacheError("SwapCache Failed");
+        }
+    }, false);
+}
+
+function runGoldHENHost() {
+    if (_hostExecuted) return;
+    _hostExecuted = true;
+    bindAppCacheGuards();
+
+    var el = getMsgsEl();
+
+    if (!isPS4) {
+        if (el) el.innerHTML = "Only for PS4 with Firmware 5.05 and 7.00 to 14.02";
+        return;
+    }
+
+    var appCache = window.applicationCache;
+    if (!_forceDirect && appCache && appCache.status == '0') {
+        try {
+            if (fwNum == 5.05 || fwNum == 5.07) {
+                window.location.replace("cache505.html");
+                return;
+            } else if (fwNum >= 7.00 && fwNum <= 8.52) {
+                window.location.replace("cache700.html");
+                return;
+            } else if (fwNum >= 9.00 && fwNum <= 14.02) {
+                window.location.replace("cachewobkot.html");
+                return;
+            } else {
+                if (el) el.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
+                return;
+            }
+        } catch (e) {
+            handleStorageOrCacheError("Cache Redirect Failed");
+            return;
+        }
+    }
+
+    if (fwNum == 5.05 || fwNum == 5.07) {
+        loadPayloadScript("505/exploit.js", false, null);
+    } else if (fwNum >= 7.00 && fwNum <= 8.52) {
+        loadPayloadScript("700/alert.js", true, null);
+    } else if (fwNum >= 9.00 && fwNum <= 14.02) {
+        loadPayloadScript("wobkot/main.js", false, invokeGoldHENDirect);
+    } else {
+        if (el) el.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
+    }
+}
+
+function retryDirectHost() {
+    _forceDirect = true;
+    _hostExecuted = false;
+    clearBrowserStorageSafe();
+    var el = getMsgsEl();
+    if (el) el.innerHTML = "جاري التشغيل المباشر لـ GoldHEN...";
+    runGoldHENHost();
+}
+
+function reloadHostClean() {
+    clearBrowserStorageSafe();
+    window.location.replace(window.location.pathname + "?clean=" + Date.now());
+}
+
+window.addEventListener("error", function (ev) {
+    var errName = (ev && ev.error && ev.error.name) || "";
+    var errMsg = (ev && ev.message) || "";
+    if (errName === "QuotaExceededError" || /quota|storage|insufficient|space/i.test(errMsg)) {
+        handleStorageOrCacheError("المساحة غير كافية");
+    }
+});
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runGoldHENHost, { once: true });
+} else {
+    runGoldHENHost();
+}
 </script>
-<h1>PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host by GamerHack</h1>
-<hr>
-<br>
-<h1 id=msgs style="font-size: 30px;margin-top: 77px;margin-bottom: 455px;">Loading GoldHEN v2.4b19.3... Please Wait</h1>
-<h1 style="margin-top: 43px;">Special Thanks to:<a href="https://twitter.com/_AlAzif" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@_AlAzif</a>ChendoChap<a href="https://x.com/Kameleonre_" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@Kameleonre_</a>SiSTR0 Abc ...</h1>
+
+<div class="host-middle" aria-hidden="true"></div>
+
+<footer class="bottom-footer">
+  <div class="owner-address">
+    <strong>محمود العبودي</strong> — النجف الأشرف، حي السلام، أربع شوارع، مقابل مسبح أمواج
+  </div>
+  <div class="contacts">
+    <a href="tel:07840022295"><span>Tel/WA:</span> 07840022295</a>
+    <a href="https://t.me/staregame1" target="_blank" rel="noopener noreferrer"><span>Telegram:</span> @staregame1</a>
+    <a href="https://instagram.com/stare_game.1" target="_blank" rel="noopener noreferrer"><span>Instagram:</span> @stare_game.1</a>
+    <a href="https://tiktok.com/@stare.game" target="_blank" rel="noopener noreferrer"><span>TikTok:</span> @stare.game</a>
+  </div>
+</footer>
 <script>
 </script>
 </body>

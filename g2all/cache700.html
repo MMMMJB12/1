@@ -1,23 +1,250 @@
 <!DOCTYPE html>
-<html manifest="700.manifest">
+<html lang="ar" dir="rtl" manifest="700.manifest">
 <head>
-<title>PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host by GamerHack</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مركز النجوم للإلكترونيات | PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  :root {
+    --bg-dark: #07111d;
+    --neon: #5ce1e6;
+    --neon-blue: #38bdf8;
+    --text-main: #f1f8ff;
+    --text-muted: #b8d0e6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      linear-gradient(180deg, rgba(5, 13, 24, 0.62) 0%, rgba(5, 13, 24, 0.45) 50%, rgba(5, 13, 24, 0.78) 100%),
+      url("img1.jpg") center center / cover no-repeat fixed;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 20px 22px;
+    text-align: center;
+  }
+
+  .top-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: clamp(28px, 4.4vw, 44px);
+    font-weight: 800;
+    color: var(--neon);
+    letter-spacing: 0.5px;
+    text-shadow:
+      0 0 14px rgba(56, 189, 248, 0.65),
+      0 0 32px rgba(92, 225, 230, 0.35),
+      0 2px 10px rgba(0, 0, 0, 0.85);
+  }
+
+  .brand-sub {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  }
+
+  #msgs {
+    margin: 6px 0 0;
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--text-main);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+  }
+
+  .cache-actions {
+    margin-top: 10px;
+    display: none;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .cache-btn {
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid var(--neon);
+    color: var(--text-main);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .cache-btn:hover { background: rgba(92, 225, 230, 0.3); }
+
+  .host-middle {
+    width: 100%;
+    flex: 1 0 auto;
+    min-height: 160px;
+  }
+
+  .bottom-footer {
+    width: 100%;
+    max-width: 1020px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(92, 225, 230, 0.35);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  }
+
+  .owner-address { font-size: 14px; color: var(--text-muted); }
+  .owner-address strong { color: var(--text-main); }
+
+  .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    direction: ltr;
+  }
+
+  .contacts a {
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.18s ease;
+  }
+
+  .contacts a:hover { color: var(--neon); }
+  .contacts span { color: var(--neon); font-weight: 600; }
+</style>
 </head>
 <body>
+<header class="top-section">
+  <h1 class="brand-title">مركز النجوم للإلكترونيات</h1>
+  <p class="brand-sub">PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host</p>
+  <h1 id="msgs">Starting Cache Installation...</h1>
+  <div id="cacheActions" class="cache-actions">
+    <button type="button" class="cache-btn" onclick="retryCacheInstall()">إعادة محاولة تثبيت الكاش</button>
+    <button type="button" class="cache-btn" onclick="goDirectHost()">الدخول المباشر بدون كاش</button>
+  </div>
+</header>
+
 <script>
-history.replaceState(null,null,'index.html');var histlength=history.length;history.go(-histlength);
-function DLProgress(e){Percent=(Math.round(e.loaded / e.total * 100));window.msgs.innerHTML="Installing Offline Cache: " + Percent + "%";}
-function DisplayCacheProgress(){window.msgs.innerHTML="Cache Installed Successfully ✔";setTimeout(function(){window.msgs.innerHTML="Now Close And Re-Open Your Browser ...";},1500);}
-window.applicationCache.addEventListener("progress",DLProgress,false);
-window.applicationCache.oncached=function(e){DisplayCacheProgress();};
-window.applicationCache.onupdateready=function(e){DisplayCacheProgress();};
-window.applicationCache.onerror=function(e){window.msgs.innerHTML="Error Installing Cache! - Clear and Re-Open Your Browser ...";};
+(function () {
+  try {
+    if (window.history && typeof history.replaceState === "function") {
+      history.replaceState(null, null, "index.html");
+      var histlength = history.length;
+      if (histlength > 1 && typeof history.go === "function") {
+        history.go(-histlength);
+      }
+    }
+  } catch (e) {}
+
+  function getMsgs() { return document.getElementById("msgs") || window.msgs; }
+
+  function showActions() {
+    var box = document.getElementById("cacheActions");
+    if (box) box.style.display = "flex";
+  }
+
+  function clearTempStorage() {
+    try { if (window.sessionStorage) sessionStorage.clear(); } catch (e) {}
+    try {
+      if (window.localStorage) {
+        var keys = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && /cache|goldhen|host|manifest/i.test(k)) keys.push(k);
+        }
+        for (var j = 0; j < keys.length; j++) localStorage.removeItem(keys[j]);
+      }
+    } catch (e) {}
+  }
+
+  function DLProgress(e) {
+    var el = getMsgs();
+    if (!el) return;
+    var pct = (e && e.total) ? Math.round((e.loaded / e.total) * 100) : 0;
+    el.innerHTML = "Installing Offline Cache: " + pct + "%";
+  }
+
+  function DisplayCacheProgress() {
+    var el = getMsgs();
+    if (el) el.innerHTML = "Cache Installed Successfully ✔";
+    setTimeout(function () {
+      var target = getMsgs();
+      if (target) target.innerHTML = "Now Close And Re-Open Your Browser ...";
+    }, 1200);
+  }
+
+  function onCacheError() {
+    clearTempStorage();
+    var el = getMsgs();
+    if (el) {
+      el.innerHTML = "المساحة غير كافية أو فشل تثبيت الكاش! امسح بيانات المتصفح وأعد المحاولة.";
+    }
+    showActions();
+  }
+
+  var ac = window.applicationCache;
+  if (ac) {
+    ac.addEventListener("progress", DLProgress, false);
+    ac.oncached = DisplayCacheProgress;
+    ac.onupdateready = DisplayCacheProgress;
+    ac.onerror = onCacheError;
+  }
+
+  window.retryCacheInstall = function () {
+    clearTempStorage();
+    try {
+      if (ac && ac.status !== ac.UNCACHED && typeof ac.update === "function") {
+        ac.update();
+        return;
+      }
+    } catch (e) {}
+    window.location.replace(window.location.pathname + "?retry=" + Date.now());
+  };
+
+  window.goDirectHost = function () {
+    clearTempStorage();
+    window.location.replace("index.html?direct=1");
+  };
+
+  window.addEventListener("error", function (ev) {
+    var name = (ev && ev.error && ev.error.name) || "";
+    var msg = (ev && ev.message) || "";
+    if (name === "QuotaExceededError" || /quota|storage|insufficient|space/i.test(msg)) {
+      onCacheError();
+    }
+  });
+})();
 </script>
-<h1>PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host by GamerHack</h1>
-<hr>
-<br>
-<h1 id=msgs style="font-size: 30px;margin-top: 77px;margin-bottom: 455px;">Starting Cache Installation...</h1>
-<h1 style="margin-top: 43px;">Special Thanks to:<a href="https://twitter.com/_AlAzif" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@_AlAzif</a>ChendoChap<a href="https://x.com/Kameleonre_" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@Kameleonre_</a>SiSTR0 Abc ...</h1>
+
+<div class="host-middle" aria-hidden="true"></div>
+
+<footer class="bottom-footer">
+  <div class="owner-address">
+    <strong>محمود العبودي</strong> — النجف الأشرف، حي السلام، أربع شوارع، مقابل مسبح أمواج
+  </div>
+  <div class="contacts">
+    <a href="tel:07840022295"><span>Tel/WA:</span> 07840022295</a>
+    <a href="https://t.me/staregame1" target="_blank" rel="noopener noreferrer"><span>Telegram:</span> @staregame1</a>
+    <a href="https://instagram.com/stare_game.1" target="_blank" rel="noopener noreferrer"><span>Instagram:</span> @stare_game.1</a>
+    <a href="https://tiktok.com/@stare.game" target="_blank" rel="noopener noreferrer"><span>TikTok:</span> @stare.game</a>
+  </div>
+</footer>
 </body>
 </html>
